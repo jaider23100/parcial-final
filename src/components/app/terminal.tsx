@@ -238,7 +238,6 @@ export function Terminal() {
   const backToLanding = () => {
     sessionStorage.setItem("lacasa-telon", "1");
     // Recarga completa a propósito: ver la nota en enter-telon.tsx.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.href = HOME_URL;
   };
 

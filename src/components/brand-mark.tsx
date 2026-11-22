@@ -6,13 +6,11 @@
  * portada les impone trazo y relleno a los <svg> que tengan dentro, lo que lo
  * dejaría en blanco y negro.
  */
-import { asset } from "@/lib/paths";
-
 export function BrandMark({ size = 28 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={asset("/marca.svg")}
+      src="/marca.svg"
       alt=""
       width={size}
       height={size}

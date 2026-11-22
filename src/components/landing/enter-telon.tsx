@@ -48,7 +48,6 @@ export function EnterTelon({ children }: { children: React.ReactNode }) {
       // Recarga completa a propósito: la portada y la aplicación usan hojas de
       // estilo distintas que comparten nombres de clase. Con navegación de
       // cliente las dos quedarían activas a la vez y la aplicación se vería mal.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       location.href = APP_URL;
     }, reduce ? 120 : 1080);
   }, []);

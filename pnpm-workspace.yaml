@@ -2,3 +2,12 @@
 # unrs-resolver es el resolvedor nativo que usa eslint-config-next.
 allowBuilds:
   unrs-resolver: true
+
+# Versiones corregidas forzadas para librerías que llegan de forma indirecta
+# (ESLint y PostCSS) y que traían fallas conocidas según `pnpm audit`.
+overrides:
+  "brace-expansion@<1.1.21": "^1.1.21"
+  "brace-expansion@>=5 <5.0.12": "^5.0.12"
+  "source-map-js@<1.2.2": "^1.2.2"
+  "zod@>=4 <4.6.6": "^4.6.6"
+  "minimatch@>=10 <11.0.1": "^11.0.1"

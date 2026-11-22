@@ -5,9 +5,9 @@
       "name": "lacasa",
       "runtimeExecutable": "C:/PROGRA~1/nodejs/node.exe",
       "runtimeArgs": [
-        "C:/Users/SERGIO/Documents/LaCASA/node_modules/next/dist/bin/next",
+        "C:/Users/SERGIO/Documents/PROYECTOS ESTEBAN/PROGRAMACION/LaCASA/node_modules/next/dist/bin/next",
         "dev",
-        "C:/Users/SERGIO/Documents/LaCASA",
+        "C:/Users/SERGIO/Documents/PROYECTOS ESTEBAN/PROGRAMACION/LaCASA",
         "--port",
         "3000"
       ],
