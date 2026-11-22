@@ -1,0 +1,4 @@
+# Únicas dependencias autorizadas a ejecutar scripts de instalación.
+# unrs-resolver es el resolvedor nativo que usa eslint-config-next.
+allowBuilds:
+  unrs-resolver: true
