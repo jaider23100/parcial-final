@@ -3,23 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.4.1",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "check": "tsc --noEmit && eslint && vitest run && pnpm audit",
+    "claves": "node --no-warnings=ExperimentalWarning scripts/claves.mjs"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^22.20.5",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.1"
   }
 }
