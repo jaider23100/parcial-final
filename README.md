@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LaCASA
 
-## Getting Started
+La casa siempre gana. Ponte de su lado. LaCASA compara la probabilidad de cada
+resultado con lo que paga cada casa de apuestas, y enseña a leer esos números.
+No promete ganar.
 
-First, run the development server:
+## Arrancarla
+
+Necesitas [Node.js](https://nodejs.org) 22.13 o superior y pnpm (`npm install -g pnpm`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+pnpm claves
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000, crea una cuenta y entra.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `pnpm claves` crea `.env.local` con las llaves de cifrado. **No lo subas a ningún
+  lado**: sin ese archivo los datos cifrados no se pueden leer.
+- Para ver el registro de seguridad, vuélvete administrador:
+  `pnpm admin tu@correo.com` y recarga la página.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Comandos
 
-## Learn More
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm dev` | Servidor de desarrollo en el puerto 3000 |
+| `pnpm dev:https` | Lo mismo con HTTPS (la primera vez instala un certificado local) |
+| `pnpm check` | Tipos, lint, pruebas y auditoría de dependencias |
+| `pnpm test` | Solo las pruebas automáticas |
+| `pnpm admin <correo> [--quitar]` | Da o quita el rol de administrador |
+| `pnpm respaldo` | Copia la base a `data/respaldos/` y verifica que se pueda restaurar |
+| `pnpm claves --rotar` | Crea una llave de cifrado nueva y vuelve a cifrar los datos |
 
-To learn more about Next.js, take a look at the following resources:
+## Seguridad, en corto
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Contraseñas guardadas como hash Argon2id; bloqueo tras 5 fallos en 60 segundos.
+- Segundo factor con app autenticadora (TOTP, RFC 6238).
+- Cuentas de casas cifradas con AES-256-GCM; solo las ve su dueño, con el segundo
+  factor verificado.
+- Cabeceras de seguridad (CSP con nonce, X-Frame-Options, HSTS en producción) y
+  protección contra CSRF.
+- Registro de seguridad en `data/logs/seguridad.jsonl`, listo para Wazuh, y
+  `/api/salud` para Nagios.
+- Rutas y credencial trampa (honeypots) que alertan a quien escanea el sitio.
+- Eliminación de cuenta y consentimiento según la Ley 1581 de 2012.
