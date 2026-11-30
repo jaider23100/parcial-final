@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { Block, InputRow, PageHead, Switch, Warn } from "../ui";
+import { DeleteAccount } from "../account/delete-account";
+import { LimitsForm } from "../account/limits-form";
+import { MfaSetup } from "../account/mfa-setup";
+import type { AppUser } from "../user";
 
 const KELLY_LABELS = [
   "Kelly entero",
@@ -10,7 +14,7 @@ const KELLY_LABELS = [
   "Un cuarto de Kelly",
 ];
 
-export function AjustesView() {
+export function AjustesView({ user }: { user: AppUser }) {
   const [kelly, setKelly] = useState(1);
 
   return (
@@ -18,12 +22,7 @@ export function AjustesView() {
       <PageHead
         kicker="Tus reglas"
         title="Ajustes y límites"
-        sub="Lo que decides una vez y te protege el resto del año. Los límites de abajo no se pueden quitar el mismo día que se ponen."
-        controls={
-          <button className="btn" type="button">
-            Guardar
-          </button>
-        }
+        sub="Lo que decides una vez y te protege el resto del año. Los límites de juego responsable no se pueden subir el mismo día en que se cambian."
       />
 
       <div className="cols even">
@@ -63,6 +62,13 @@ export function AjustesView() {
             </div>
           </Block>
 
+          <Block title="Tu cuenta y seguridad" aside={user.email}>
+            <div className="list">
+              <MfaSetup user={user} />
+              <DeleteAccount />
+            </div>
+          </Block>
+
           <Block title="Cómo te avisamos">
             <div className="list">
               <div className="li">
@@ -89,10 +95,9 @@ export function AjustesView() {
         </div>
 
         <div className="stack">
-          <Block title="Juego responsable" aside="No se puede deshacer hoy">
+          <Block title="Juego responsable" aside="Subirlos espera 24 h">
             <div className="pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <InputRow label="Pérdida máxima al mes" value="$200.000" />
-              <InputRow label="Apuestas máximas al día" value="6" />
+              <LimitsForm />
               <div className="list" style={{ border: "1px solid var(--line)" }}>
                 <div className="li">
                   <span className="txt">

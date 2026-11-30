@@ -33,6 +33,10 @@ import { CasasView } from "./views/casas";
 import { ModelosView } from "./views/modelos";
 import { AlertasView } from "./views/alertas";
 import { AjustesView } from "./views/ajustes";
+import { SeguridadView } from "./views/seguridad";
+import { IconShield } from "./icons";
+import { api } from "@/lib/client/api";
+import type { AppUser } from "./user";
 import { CAPITAL } from "@/lib/mock-data";
 import { HOME_URL } from "@/lib/paths";
 import { money, odds as fmtOdds } from "@/lib/format";
@@ -46,7 +50,8 @@ type ViewKey =
   | "casas"
   | "modelos"
   | "alertas"
-  | "ajustes";
+  | "ajustes"
+  | "seguridad";
 
 const TITLES: Record<ViewKey, string> = {
   panel: "Panel",
@@ -58,11 +63,12 @@ const TITLES: Record<ViewKey, string> = {
   modelos: "Modelos",
   alertas: "Alertas",
   ajustes: "Ajustes",
+  seguridad: "Seguridad",
 };
 
 const NAV_GROUPS: {
   label: string;
-  items: { key: ViewKey; label: string; icon: React.ReactNode; tail?: string }[];
+  items: { key: ViewKey; label: string; icon: React.ReactNode; tail?: string; adminOnly?: boolean }[];
 }[] = [
   {
     label: "Operación",
@@ -77,7 +83,7 @@ const NAV_GROUPS: {
     items: [
       { key: "cartera", label: "Cartera", icon: <IconCartera />, tail: "9" },
       { key: "rendimiento", label: "Rendimiento", icon: <IconRendimiento /> },
-      { key: "casas", label: "Casas", icon: <IconCasas />, tail: "5" },
+      { key: "casas", label: "Casas", icon: <IconCasas /> },
     ],
   },
   {
@@ -86,6 +92,7 @@ const NAV_GROUPS: {
       { key: "modelos", label: "Modelos", icon: <IconModelos /> },
       { key: "alertas", label: "Alertas", icon: <IconAlertas />, tail: "3" },
       { key: "ajustes", label: "Ajustes", icon: <IconAjustes /> },
+      { key: "seguridad", label: "Seguridad", icon: <IconShield />, adminOnly: true },
     ],
   },
 ];
@@ -123,7 +130,8 @@ function readHashView(): ViewKey {
 
 const serverView = (): ViewKey => "panel";
 
-export function Terminal() {
+export function Terminal({ user }: { user: AppUser }) {
+  const isAdmin = user.role === "admin";
   const view = useSyncExternalStore(subscribeHash, readHashView, serverView);
   const telonRef = useRef<HTMLDivElement>(null);
   const [inverted, setInverted] = useState(false);
@@ -241,6 +249,11 @@ export function Terminal() {
     location.href = HOME_URL;
   };
 
+  const logout = async () => {
+    await api("/api/auth/salir", "POST");
+    location.assign(HOME_URL);
+  };
+
   const groups = [...new Set(PALETTE.map((p) => p.group))];
 
   return (
@@ -275,7 +288,7 @@ export function Terminal() {
           {NAV_GROUPS.map((group) => (
             <div className="navgroup" key={group.label}>
               <span className="mono">{group.label}</span>
-              {group.items.map((item) => (
+              {group.items.filter((item) => !item.adminOnly || isAdmin).map((item) => (
                 <button
                   className="navlink"
                   type="button"
@@ -329,6 +342,13 @@ export function Terminal() {
               <i />
               Hace 12 s
             </span>
+            <span className="userchip" title={user.email}>
+              <b>{user.name}</b>
+              {isAdmin && <span className="lvl aviso">Admin</span>}
+            </span>
+            <button className="btn ghost" type="button" onClick={logout}>
+              Salir
+            </button>
             <button
               className="iconbtn"
               type="button"
@@ -352,10 +372,11 @@ export function Terminal() {
             {view === "mercados" && <MercadosView />}
             {view === "cartera" && <CarteraView />}
             {view === "rendimiento" && <RendimientoView />}
-            {view === "casas" && <CasasView />}
+            {view === "casas" && <CasasView user={user} onGoSettings={() => go("ajustes")} />}
             {view === "modelos" && <ModelosView />}
             {view === "alertas" && <AlertasView />}
-            {view === "ajustes" && <AjustesView />}
+            {view === "ajustes" && <AjustesView user={user} />}
+            {view === "seguridad" && isAdmin && <SeguridadView />}
           </div>
         </div>
 

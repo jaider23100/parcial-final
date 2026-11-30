@@ -277,3 +277,33 @@ input[type=range]{width:100%; accent-color:var(--ink); height:20px}
   .telon i{transition-duration:1ms}
   .view[data-active="true"]{animation:none}
 }
+
+/* ── formularios y pantallas de acceso (agregado con el servidor) ─────── */
+.app.solo{display:flex; align-items:center; justify-content:center; padding:32px 16px}
+.authcard{width:min(420px,100%); display:flex; flex-direction:column; gap:22px}
+.authcard .brand{border:0; padding:0}
+.authcard h1{font-size:30px; font-weight:800; letter-spacing:-.04em; line-height:1.05}
+.authcard .sub{color:var(--g2); font-size:13px; margin-top:6px; line-height:1.5}
+.form{display:flex; flex-direction:column; gap:14px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--g2)}
+.field input,.field select{font-family:inherit; font-size:14px; color:var(--ink); background:var(--paper); border:1px solid var(--line-2); padding:10px 12px; border-radius:0; width:100%}
+.field input:focus,.field select:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 1px var(--ink)}
+.field small{font-size:11.5px; color:var(--g2); line-height:1.45}
+.field input.code{font-family:var(--mono); font-size:22px; letter-spacing:.4em; text-align:center}
+.check{display:flex; gap:10px; align-items:flex-start; font-size:12.5px; color:var(--g1); line-height:1.5}
+.check input{margin-top:3px; accent-color:var(--ink); flex:none}
+.formerror{border:1px solid var(--down); color:var(--down); padding:10px 12px; font-size:12.5px; line-height:1.45}
+.formok{border:1px solid var(--up); color:var(--up); padding:10px 12px; font-size:12.5px; line-height:1.45}
+.authalt{font-size:12.5px; color:var(--g2)}
+.authalt a{color:var(--ink); font-weight:600}
+.btn[disabled]{opacity:.5; cursor:progress}
+.qrbox{display:flex; gap:16px; align-items:center; flex-wrap:wrap}
+.qrbox img{width:150px; height:150px; border:1px solid var(--line); background:#fff; image-rendering:pixelated}
+.secretkey{font-family:var(--mono); font-size:12px; letter-spacing:.08em; word-break:break-all; color:var(--g1)}
+.userchip{display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--g1)}
+.userchip b{color:var(--ink); font-weight:600}
+.lvl{font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line-2); color:var(--g2)}
+.lvl.alerta{border-color:var(--down); color:var(--down)}
+.lvl.critico{background:var(--down); border-color:var(--down); color:var(--on-ink)}
+.lvl.aviso{border-color:var(--ink); color:var(--ink)}

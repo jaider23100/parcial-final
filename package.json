@@ -13,7 +13,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "check": "tsc --noEmit && eslint && vitest run && pnpm audit",
-    "claves": "node --no-warnings=ExperimentalWarning scripts/claves.mjs"
+    "claves": "node --no-warnings=ExperimentalWarning scripts/claves.mjs",
+    "admin": "node --no-warnings=ExperimentalWarning scripts/admin.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

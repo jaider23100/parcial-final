@@ -123,3 +123,12 @@ export function IconCircle() {
   );
 }
 
+
+export function IconShield() {
+  return (
+    <svg viewBox="0 0 20 20">
+      <path d="M10 2.5 3.5 5v4.6c0 3.9 2.7 6.9 6.5 7.9 3.8-1 6.5-4 6.5-7.9V5L10 2.5Z" />
+      <path d="m7.2 10 2 2 3.6-3.8" />
+    </svg>
+  );
+}
