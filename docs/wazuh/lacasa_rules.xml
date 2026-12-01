@@ -1,0 +1,105 @@
+<!--
+  Reglas de Wazuh para LaCASA.
+  Instalación en el manager: copiar a /var/ossec/etc/rules/lacasa_rules.xml y
+  reiniciar (systemctl restart wazuh-manager). Wazuh decodifica cada línea de
+  data/logs/seguridad.jsonl con su decodificador JSON incorporado, así que los
+  campos (event, level, srcip, user_id, detail.*) quedan disponibles sin un
+  decodificador propio. Rango de ids reservado para reglas locales: 100000-120000.
+-->
+<group name="lacasa,">
+
+  <!-- Base: toda línea del registro de LaCASA. -->
+  <rule id="100100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="app">^lacasa$</field>
+    <description>LaCASA: evento del registro de seguridad.</description>
+  </rule>
+
+  <!-- Autenticación -->
+  <rule id="100110" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event">^inicio_sesion$</field>
+    <description>LaCASA: inicio de sesión correcto.</description>
+    <group>authentication_success,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+
+  <rule id="100111" level="5">
+    <if_sid>100100</if_sid>
+    <field name="event">^inicio_fallido$|^mfa_fallido$</field>
+    <description>LaCASA: contraseña o código del segundo factor incorrecto.</description>
+    <group>authentication_failed,pci_dss_10.2.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <!-- Misma regla que aplica la aplicación: 5 fallos en 60 segundos desde la misma IP. -->
+  <rule id="100112" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>100111</if_matched_sid>
+    <same_srcip />
+    <description>LaCASA: posible fuerza bruta, 5 fallos de acceso en 60 s desde $(srcip).</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="100113" level="10">
+    <if_sid>100100</if_sid>
+    <field name="event">^bloqueo_por_intentos$|^intento_bloqueado$</field>
+    <description>LaCASA: cuenta o IP bloqueada por intentos fallidos.</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- Control de acceso y privilegios -->
+  <rule id="100120" level="10">
+    <if_sid>100100</if_sid>
+    <field name="event">^cambio_de_rol$</field>
+    <description>LaCASA: cambio de privilegios de un usuario.</description>
+    <mitre><id>T1098</id></mitre>
+    <group>pci_dss_10.2.2,gdpr_IV_32.2,</group>
+  </rule>
+
+  <rule id="100121" level="8">
+    <if_sid>100100</if_sid>
+    <field name="event">^acceso_denegado$</field>
+    <description>LaCASA: intento de usar un recurso de otro usuario.</description>
+    <group>access_denied,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="100122" level="8">
+    <if_sid>100100</if_sid>
+    <field name="event">^origen_invalido$</field>
+    <description>LaCASA: petición desde otro sitio rechazada (CSRF).</description>
+    <group>web,attack,</group>
+  </rule>
+
+  <!-- Datos personales (Ley 1581 de 2012) -->
+  <rule id="100130" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event">^datos_consultados$|^datos_actualizados$|^casa_conectada$|^casa_eliminada$</field>
+    <description>LaCASA: acceso o cambio de datos personales ($(event)).</description>
+    <group>gdpr_IV_30.1.g,</group>
+  </rule>
+
+  <rule id="100131" level="5">
+    <if_sid>100100</if_sid>
+    <field name="event">^cuenta_eliminada$</field>
+    <description>LaCASA: un titular eliminó su cuenta y sus datos.</description>
+    <group>gdpr_III_17,</group>
+  </rule>
+
+  <!-- Honeypots: nadie legítimo llega aquí. -->
+  <rule id="100140" level="12">
+    <if_sid>100100</if_sid>
+    <field name="event">^honeypot_ruta$</field>
+    <description>LaCASA: escaneo, visita a la ruta trampa $(detail.ruta) desde $(srcip).</description>
+    <mitre><id>T1595</id></mitre>
+    <group>web,attack,recon,</group>
+  </rule>
+
+  <rule id="100141" level="15">
+    <if_sid>100100</if_sid>
+    <field name="event">^honeypot_credencial$</field>
+    <description>LaCASA: alguien usó la credencial señuelo publicada. Hay una filtración.</description>
+    <mitre><id>T1552</id></mitre>
+    <group>web,attack,credential_access,</group>
+  </rule>
+
+</group>
