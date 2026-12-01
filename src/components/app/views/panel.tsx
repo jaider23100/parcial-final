@@ -85,8 +85,10 @@ export function PanelView({
       s.key === key ? { key, dir: s.dir === "desc" ? "asc" : "desc" } : { key, dir: "desc" }
     );
 
-  const sortAttr = (key: SortKey) =>
-    sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined;
+  const sortAttr = (key: SortKey) => {
+    if (sort.key !== key) return undefined;
+    return sort.dir === "asc" ? "ascending" : "descending";
+  };
 
   const raiseEdge = () =>
     setFilters((f) => {

@@ -25,7 +25,7 @@ function writeEnv(keys, active) {
   const lines = [
     "# Llaves de cifrado de LaCASA. NUNCA subir este archivo al repositorio.",
     "# Si se pierde, los datos cifrados (cuentas de casas, segundos factores) no se recuperan.",
-    `LACASA_DATA_KEYS=${Object.entries(keys).map(([id, value]) => `${id}:${value}`).join(",")}`,
+    "LACASA_DATA_KEYS=" + Object.entries(keys).map(([id, value]) => id + ":" + value).join(","),
     `LACASA_DATA_KEY_ACTIVE=${active}`,
     "",
   ];

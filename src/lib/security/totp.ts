@@ -51,12 +51,10 @@ export function codeForStep(secret: string, step: number): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
   const hmac = createHmac("sha1", base32Decode(secret)).update(counter).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const binary =
-    ((hmac[offset] & 0x7f) << 24) |
-    (hmac[offset + 1] << 16) |
-    (hmac[offset + 2] << 8) |
-    hmac[offset + 3];
+  // Truncado dinámico (RFC 4226, sección 5.3): 4 bytes desde el desplazamiento
+  // que marca el último byte, sin el bit de signo.
+  const offset = hmac.readUInt8(hmac.length - 1) & 0x0f;
+  const binary = hmac.readUInt32BE(offset) & 0x7fffffff;
   return String(binary % 10 ** DIGITS).padStart(DIGITS, "0");
 }
 

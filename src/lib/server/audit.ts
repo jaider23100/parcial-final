@@ -54,7 +54,10 @@ export function audit(entry: AuditEntry): void {
     )
     .run(at, entry.type, entry.level, entry.userId ?? null, entry.email ?? null, entry.ip ?? null, detail);
 
+  // LOG_DIR y SECURITY_LOG son constantes de este módulo, no datos del usuario.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
   mkdirSync(LOG_DIR, { recursive: true });
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
   appendFileSync(
     SECURITY_LOG,
     JSON.stringify({

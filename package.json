@@ -8,12 +8,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:https": "next dev --experimental-https",
+    "dev:https": "next dev --experimental-https --experimental-https-key certificates/localhost-key.pem --experimental-https-cert certificates/localhost.pem --port 3443",
+    "certificado": "node scripts/certificado.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check": "tsc --noEmit && eslint && vitest run && pnpm audit",
+    "test:cobertura": "vitest run --coverage",
+    "sast": "node scripts/sast.mjs",
+    "metricas": "node --no-warnings=ExperimentalWarning scripts/metricas.mjs",
+    "check": "tsc --noEmit && node scripts/sast.mjs && vitest run --coverage && pnpm audit",
     "claves": "node --no-warnings=ExperimentalWarning scripts/claves.mjs",
     "admin": "node --no-warnings=ExperimentalWarning scripts/admin.mjs",
     "respaldo": "node --no-warnings=ExperimentalWarning scripts/respaldo.mjs"
@@ -31,8 +35,11 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "5.1.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "eslint-plugin-security": "^4.2.1",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "typescript": "^5",
     "vitest": "^5.1.1"
   }

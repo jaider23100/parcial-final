@@ -27,6 +27,17 @@ describe("nombre", () => {
     expect(nameProblem("A")).not.toBeNull();
     expect(nameProblem("a".repeat(81))).not.toBeNull();
   });
+  it("rechaza separadores al inicio, al final o seguidos", () => {
+    expect(nameProblem("-Ana")).not.toBeNull();
+    expect(nameProblem("Ana'")).not.toBeNull();
+    expect(nameProblem("Ana  Ruiz")).not.toBeNull();
+    expect(nameProblem("Ana.-Ruiz")).not.toBeNull();
+  });
+  it("responde rápido con un nombre largo y mal formado (sin ReDoS)", () => {
+    const start = performance.now();
+    nameProblem(`${"a ".repeat(39)}!`);
+    expect(performance.now() - start).toBeLessThan(50);
+  });
   it("acepta nombres reales con tildes, apóstrofos y guiones", () => {
     expect(nameProblem("María José Peña")).toBeNull();
     expect(nameProblem("D'Alessandro")).toBeNull();
@@ -48,6 +59,11 @@ describe("correo", () => {
   });
   it("acepta un correo normal", () => {
     expect(emailProblem("laura.gomez@correo.com.co")).toBeNull();
+  });
+  it("responde rápido aunque el correo sea largo y mal formado (sin ReDoS)", () => {
+    const start = performance.now();
+    emailProblem(`${"a.".repeat(120)}@${"b.".repeat(60)}`);
+    expect(performance.now() - start).toBeLessThan(50);
   });
 });
 

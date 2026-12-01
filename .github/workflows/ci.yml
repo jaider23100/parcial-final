@@ -1,0 +1,70 @@
+# Pipeline de LaCASA en GitHub Actions. Mismas etapas que .gitlab-ci.yml.
+# build → test → sast → report. Si una etapa falla, las siguientes no corren.
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Llaves de prueba solo para que el build arranque; no cifran datos reales.
+  LACASA_DATA_KEYS: "v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  LACASA_DATA_KEY_ACTIVE: "v1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.20.0, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm build
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.20.0, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:cobertura
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cobertura, path: coverage/ }
+
+  sast:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.20.0, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/sast.mjs --reporte ci
+      - run: pnpm audit --audit-level low
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reporte-sast, path: docs/evidencias/A4-sast/reporte-ci.md }
+
+  report:
+    needs: sast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.20.0, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm metricas
+      - uses: actions/upload-artifact@v4
+        with: { name: metricas, path: docs/evidencias/A5-metricas/ }

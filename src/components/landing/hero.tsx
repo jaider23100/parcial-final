@@ -65,44 +65,53 @@ export function Hero() {
       rowGap = (H * 0.56 - pegTop) / ROWS;
     }
 
+    function spawn() {
+      if (balls.length >= 88 || frame % 3 !== 0) return;
+      balls.push({
+        x: cx + (Math.random() - 0.5) * gap * 0.3,
+        y: pegTop - 30,
+        vy: 0,
+        row: 0,
+        x0: 0,
+        x1: 0,
+        set: false,
+      });
+    }
+
+    /** Cae una fila: al llegar a un clavo elige izquierda o derecha y se desliza. */
+    function bounce(b: Ball) {
+      const rowY = pegTop + b.row * rowGap;
+      if (!b.set && b.y >= rowY - rowGap) {
+        b.x0 = b.x;
+        b.x1 = b.x + (Math.random() < 0.5 ? -1 : 1) * gap * 0.5;
+        b.set = true;
+      }
+      if (b.set) {
+        const t = Math.max(0, Math.min(1, (b.y - (rowY - rowGap)) / rowGap));
+        b.x = b.x0 + (b.x1 - b.x0) * (t * t * (3 - 2 * t));
+      }
+      if (b.y >= rowY) {
+        b.row++;
+        b.set = false;
+      }
+    }
+
+    function land(b: Ball) {
+      const k = Math.max(0, Math.min(BINS - 1, Math.round((b.x - (cx - boardW / 2)) / gap - 0.5)));
+      bins[k]++;
+      total++;
+    }
+
     function step() {
       frame++;
-      if (balls.length < 88 && frame % 3 === 0) {
-        balls.push({
-          x: cx + (Math.random() - 0.5) * gap * 0.3,
-          y: pegTop - 30,
-          vy: 0,
-          row: 0,
-          x0: 0,
-          x1: 0,
-          set: false,
-        });
-      }
+      spawn();
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
         b.vy += 0.1;
         b.y += Math.min(b.vy, 4.4);
-        if (b.row < ROWS) {
-          const rowY = pegTop + b.row * rowGap;
-          if (!b.set && b.y >= rowY - rowGap) {
-            b.x0 = b.x;
-            b.x1 = b.x + (Math.random() < 0.5 ? -1 : 1) * gap * 0.5;
-            b.set = true;
-          }
-          if (b.set) {
-            const t = Math.max(0, Math.min(1, (b.y - (rowY - rowGap)) / rowGap));
-            b.x = b.x0 + (b.x1 - b.x0) * (t * t * (3 - 2 * t));
-          }
-          if (b.y >= rowY) {
-            b.row++;
-            b.set = false;
-          }
-        }
+        if (b.row < ROWS) bounce(b);
         if (b.y >= floorY) {
-          let k = Math.round((b.x - (cx - boardW / 2)) / gap - 0.5);
-          k = Math.max(0, Math.min(BINS - 1, k));
-          bins[k]++;
-          total++;
+          land(b);
           balls.splice(i, 1);
         }
       }
