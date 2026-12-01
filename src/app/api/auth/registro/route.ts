@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { EMAIL_PATTERN, passwordProblem } from "@/lib/security/policy";
+import { passwordProblem } from "@/lib/security/policy";
+import { emailProblem, nameProblem } from "@/lib/security/validation";
 import { audit } from "@/lib/server/audit";
 import { clientIp, fail, readJson, rejectForeignOrigin } from "@/lib/server/http";
 import { hashPassword } from "@/lib/server/passwords";
@@ -17,9 +18,7 @@ export async function POST(request: Request) {
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.clave === "string" ? body.clave : "";
 
-  if (name.length < 2 || name.length > 80) return fail(400, "Escribe tu nombre (2 a 80 caracteres).");
-  if (!EMAIL_PATTERN.test(email) || email.length > 254) return fail(400, "Ese correo no es válido.");
-  const problem = passwordProblem(password, email);
+  const problem = nameProblem(name) ?? emailProblem(email) ?? passwordProblem(password, email);
   if (problem) return fail(400, problem);
   // Ley 1581 de 2012: sin autorización expresa no se tratan datos personales.
   if (body?.consentimiento !== true) {
