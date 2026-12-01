@@ -297,6 +297,11 @@ input[type=range]{width:100%; accent-color:var(--ink); height:20px}
 .formok{border:1px solid var(--up); color:var(--up); padding:10px 12px; font-size:12.5px; line-height:1.45}
 .authalt{font-size:12.5px; color:var(--g2)}
 .authalt a{color:var(--ink); font-weight:600}
+.authcard.legal{width:min(720px,100%)}
+.legal article{display:flex; flex-direction:column; gap:10px; font-size:13.5px; line-height:1.6; color:var(--g1)}
+.legal h2{font-size:15px; font-weight:700; color:var(--ink); margin-top:12px}
+.legal ul{padding-left:20px; display:flex; flex-direction:column; gap:4px}
+.legal a,.check a{color:var(--ink); font-weight:600}
 .btn[disabled]{opacity:.5; cursor:progress}
 .qrbox{display:flex; gap:16px; align-items:center; flex-wrap:wrap}
 .qrbox img{width:150px; height:150px; border:1px solid var(--line); background:#fff; image-rendering:pixelated}

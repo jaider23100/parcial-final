@@ -22,6 +22,8 @@ export type EventType =
   | "acceso_denegado"
   | "origen_invalido"
   | "cuenta_eliminada"
+  | "datos_consultados"
+  | "datos_actualizados"
   | "cambio_de_rol"
   | "honeypot_ruta"
   | "honeypot_credencial";

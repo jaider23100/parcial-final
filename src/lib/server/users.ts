@@ -56,6 +56,51 @@ export function recordTotpStep(userId: number, usedStep: number): void {
 }
 
 /**
+ * Derecho de consulta (Ley 1581 de 2012, art. 8): todo lo que LaCASA guarda de
+ * la persona. Las cuentas de casas salen enmascaradas y la contraseña nunca.
+ */
+export function exportUserData(userId: number) {
+  const connection = db();
+  const user = connection
+    .prepare("SELECT id, email, nombre, rol, totp_activo, consentimiento_at, creado_at FROM usuarios WHERE id = ?")
+    .get(userId) as
+    | { id: number; email: string; nombre: string; rol: Role; totp_activo: number; consentimiento_at: string; creado_at: string }
+    | undefined;
+  if (!user) return null;
+  const limits = connection
+    .prepare("SELECT perdida_max_mes, apuestas_max_dia, actualizado_at FROM limites WHERE usuario_id = ?")
+    .get(userId) as { perdida_max_mes: number; apuestas_max_dia: number; actualizado_at: string } | undefined;
+  const sessions = connection
+    .prepare("SELECT creada_at, expira_at, ip, agente FROM sesiones WHERE usuario_id = ? ORDER BY creada_at DESC")
+    .all(userId) as { creada_at: string; expira_at: string; ip: string | null; agente: string | null }[];
+  const events = connection
+    .prepare("SELECT at, tipo, ip FROM eventos WHERE usuario_id = ? ORDER BY id DESC LIMIT 200")
+    .all(userId) as { at: string; tipo: string; ip: string | null }[];
+  return {
+    generado: nowIso(),
+    responsable: "LaCASA",
+    cuenta: {
+      nombre: user.nombre,
+      correo: user.email,
+      rol: user.rol,
+      segundoFactorActivo: user.totp_activo === 1,
+      autorizacionDatos: user.consentimiento_at,
+      creada: user.creado_at,
+    },
+    limites: limits
+      ? { perdidaMaximaMes: limits.perdida_max_mes, apuestasMaximasDia: limits.apuestas_max_dia, actualizados: limits.actualizado_at }
+      : null,
+    sesiones: sessions,
+    eventosDeSeguridad: events,
+  };
+}
+
+/** Derecho de actualización (Ley 1581 de 2012, art. 8). */
+export function updateUserName(userId: number, name: string): void {
+  db().prepare("UPDATE usuarios SET nombre = ? WHERE id = ?").run(name, userId);
+}
+
+/**
  * Derecho de supresión (Ley 1581 de 2012): borra la cuenta y, en cascada, sus
  * sesiones, casas y límites. El registro de seguridad se conserva por
  * obligación de trazabilidad, pero sin el correo de la persona.
