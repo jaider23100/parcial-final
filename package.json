@@ -18,7 +18,7 @@
     "test:cobertura": "vitest run --coverage",
     "sast": "node scripts/sast.mjs",
     "metricas": "node --no-warnings=ExperimentalWarning scripts/metricas.mjs",
-    "check": "tsc --noEmit && node scripts/sast.mjs && vitest run --coverage && pnpm audit",
+    "check": "next typegen && tsc --noEmit && node scripts/sast.mjs && vitest run --coverage && pnpm audit",
     "claves": "node --no-warnings=ExperimentalWarning scripts/claves.mjs",
     "admin": "node --no-warnings=ExperimentalWarning scripts/admin.mjs",
     "respaldo": "node --no-warnings=ExperimentalWarning scripts/respaldo.mjs"

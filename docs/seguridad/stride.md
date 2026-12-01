@@ -4,6 +4,10 @@
 
 ## Diagrama de flujo de datos (DFD)
 
+![Diagrama de flujo de datos de LaCASA](dfd.png)
+
+Versión en texto (Mermaid), que GitHub dibuja solo:
+
 ```mermaid
 flowchart LR
   U([Usuario<br/>navegador]) -- "HTTPS: correo, contraseña,<br/>código TOTP, cuentas de casas" --> P

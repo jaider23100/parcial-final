@@ -23,6 +23,7 @@ stages: [build, test, sast, report]
 build:
   stage: build
   script:
+    - pnpm exec next typegen
     - pnpm exec tsc --noEmit
     - pnpm build
 
