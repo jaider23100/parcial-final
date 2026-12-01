@@ -3,8 +3,14 @@
  * que producir exactamente el mismo texto o React se queja al hidratar.
  */
 
-const thousands = (digits: string) =>
-  digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/** "1234567" → "1.234.567". Sin expresiones regulares con retroceso. */
+function thousands(digits: string): string {
+  const sign = digits.startsWith("-") ? "-" : "";
+  const body = sign ? digits.slice(1) : digits;
+  const groups: string[] = [];
+  for (let end = body.length; end > 0; end -= 3) groups.unshift(body.slice(Math.max(0, end - 3), end));
+  return sign + groups.join(".");
+}
 
 /** 2.45 → "2,45" */
 export const odds = (n: number) => n.toFixed(2).replace(".", ",");

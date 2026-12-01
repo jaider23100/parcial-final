@@ -32,6 +32,8 @@ const LABELS: Record<string, string> = {
   acceso_denegado: "Acceso denegado",
   origen_invalido: "Petición desde otro sitio (CSRF)",
   cuenta_eliminada: "Cuenta eliminada (Ley 1581)",
+  datos_consultados: "Consulta de datos personales",
+  datos_actualizados: "Datos personales corregidos",
   cambio_de_rol: "Cambio de rol",
   honeypot_ruta: "Visita a una ruta trampa",
   honeypot_credencial: "Uso de la credencial trampa",
@@ -107,43 +109,47 @@ export function SeguridadView() {
       </div>
 
       <Block title="Últimos eventos" aside={events ? `${events.length}` : undefined}>
-        {error ? (
-          <p className="pad formerror">{error}</p>
-        ) : events === null ? (
-          <div className="pad" style={{ fontSize: 12.5, color: "var(--g2)" }}>Cargando…</div>
-        ) : (
-          <div className="tablewrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Hora</th>
-                  <th>Nivel</th>
-                  <th>Evento</th>
-                  <th>Quién</th>
-                  <th>Desde</th>
-                  <th>Detalle</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((e) => (
-                  <tr key={e.id}>
-                    <td className="num">{time(e.at)}</td>
-                    <td>
-                      <span className={`lvl ${e.nivel}`}>{e.nivel}</span>
-                    </td>
-                    <td>{LABELS[e.tipo] ?? e.tipo}</td>
-                    <td>{e.email ?? (e.usuario_id ? `usuario ${e.usuario_id}` : "—")}</td>
-                    <td className="num">{e.ip ?? "—"}</td>
-                    <td style={{ whiteSpace: "normal", fontSize: 11.5, color: "var(--g2)", maxWidth: 320 }}>
-                      {detailText(e.detalle)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <EventsTable events={events} error={error} />
       </Block>
     </section>
+  );
+}
+
+function EventsTable({ events, error }: { events: Event[] | null; error: string | null }) {
+  if (error) return <p className="pad formerror">{error}</p>;
+  if (events === null) {
+    return <div className="pad" style={{ fontSize: 12.5, color: "var(--g2)" }}>Cargando…</div>;
+  }
+  return (
+    <div className="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Nivel</th>
+            <th>Evento</th>
+            <th>Quién</th>
+            <th>Desde</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((e) => (
+            <tr key={e.id}>
+              <td className="num">{time(e.at)}</td>
+              <td>
+                <span className={`lvl ${e.nivel}`}>{e.nivel}</span>
+              </td>
+              <td>{LABELS[e.tipo] ?? e.tipo}</td>
+              <td>{e.email ?? (e.usuario_id ? `usuario ${e.usuario_id}` : "—")}</td>
+              <td className="num">{e.ip ?? "—"}</td>
+              <td style={{ whiteSpace: "normal", fontSize: 11.5, color: "var(--g2)", maxWidth: 320 }}>
+                {detailText(e.detalle)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

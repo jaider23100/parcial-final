@@ -5,10 +5,9 @@ import { Block, PageHead, Warn } from "../ui";
 import { IconShield } from "../icons";
 import { api } from "@/lib/client/api";
 import type { AppUser } from "../user";
+import { KNOWN_HOUSES } from "@/lib/security/validation";
 
 type House = { id: number; house: string; maskedUser: string; keyVersion: string; connectedAt: string };
-
-const HOUSES = ["Betplay", "Wplay", "Rushbet", "Codere", "Betano", "Yajuego", "Otra"];
 
 const dateLabel = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 
@@ -57,7 +56,7 @@ function MfaRequired({ enabled, onGoSettings }: { enabled: boolean; onGoSettings
 
 function HouseManager() {
   const [houses, setHouses] = useState<House[] | null>(null);
-  const [house, setHouse] = useState(HOUSES[0]);
+  const [house, setHouse] = useState<string>(KNOWN_HOUSES[0]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -96,32 +95,7 @@ function HouseManager() {
   return (
     <div className="cols">
       <Block title="Cuentas conectadas" aside={houses ? `${houses.length}` : undefined}>
-        {houses === null ? (
-          <div className="pad" style={{ fontSize: 12.5, color: "var(--g2)" }}>Cargando…</div>
-        ) : houses.length === 0 ? (
-          <div className="empty">
-            <span className="box">∅</span>
-            <b style={{ fontSize: 14 }}>Todavía no conectas ninguna casa</b>
-            <p>Agrega la primera con el formulario. La contraseña nunca vuelve a mostrarse, ni a ti.</p>
-          </div>
-        ) : (
-          <div className="list">
-            {houses.map((h) => (
-              <div className="li" key={h.id}>
-                <span className="state on">Conectada</span>
-                <span className="txt">
-                  <b>{h.house}</b>
-                  <small>
-                    {h.maskedUser} · desde el {dateLabel(h.connectedAt)} · cifrada con la llave {h.keyVersion}
-                  </small>
-                </span>
-                <button className="btn ghost" type="button" onClick={() => remove(h.id)}>
-                  Quitar
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+        <HouseList houses={houses} onRemove={remove} />
       </Block>
 
       <Block title="Conectar una casa">
@@ -129,7 +103,7 @@ function HouseManager() {
           <div className="field">
             <label htmlFor="casa">Casa</label>
             <select id="casa" value={house} onChange={(e) => setHouse(e.target.value)}>
-              {HOUSES.map((name) => (
+              {KNOWN_HOUSES.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
@@ -149,6 +123,39 @@ function HouseManager() {
           </button>
         </form>
       </Block>
+    </div>
+  );
+}
+
+function HouseList({ houses, onRemove }: { houses: House[] | null; onRemove: (id: number) => void }) {
+  if (houses === null) {
+    return <div className="pad" style={{ fontSize: 12.5, color: "var(--g2)" }}>Cargando…</div>;
+  }
+  if (houses.length === 0) {
+    return (
+      <div className="empty">
+        <span className="box">∅</span>
+        <b style={{ fontSize: 14 }}>Todavía no conectas ninguna casa</b>
+        <p>Agrega la primera con el formulario. La contraseña nunca vuelve a mostrarse, ni a ti.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="list">
+      {houses.map((h) => (
+        <div className="li" key={h.id}>
+          <span className="state on">Conectada</span>
+          <span className="txt">
+            <b>{h.house}</b>
+            <small>
+              {h.maskedUser} · desde el {dateLabel(h.connectedAt)} · cifrada con la llave {h.keyVersion}
+            </small>
+          </span>
+          <button className="btn ghost" type="button" onClick={() => onRemove(h.id)}>
+            Quitar
+          </button>
+        </div>
+      ))}
     </div>
   );
 }

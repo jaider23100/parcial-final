@@ -18,12 +18,12 @@ export function dataKeyring(): Keyring {
       "Faltan las llaves de cifrado. Corre `pnpm claves` para crear .env.local y reinicia el servidor."
     );
   }
-  const keys: Record<string, Buffer> = {};
+  const keys = new Map<string, Buffer>();
   for (const entry of raw.split(",")) {
     const [id, value] = entry.split(":");
-    if (id && value) keys[id.trim()] = parseKey(value.trim());
+    if (id && value) keys.set(id.trim(), parseKey(value.trim()));
   }
-  if (!keys[active]) throw new Error(`La llave activa ${active} no está en LACASA_DATA_KEYS`);
+  if (!keys.has(active)) throw new Error(`La llave activa ${active} no está en LACASA_DATA_KEYS`);
   cached = { active, keys };
   return cached;
 }

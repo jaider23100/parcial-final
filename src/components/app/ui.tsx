@@ -80,8 +80,9 @@ export function EdgeChip({
   tone?: "on" | "out" | "off";
   children: React.ReactNode;
 }) {
-  const cls =
-    value < 0 ? "chip down" : tone === "on" ? "chip up" : "chip up soft";
+  let cls = "chip up soft";
+  if (value < 0) cls = "chip down";
+  else if (tone === "on") cls = "chip up";
   return <span className={cls}>{children}</span>;
 }
 

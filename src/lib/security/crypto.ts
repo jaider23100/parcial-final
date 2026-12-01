@@ -10,7 +10,7 @@ import {
  * Llaves AES-256 por versión. `active` cifra lo nuevo; las demás siguen
  * descifrando lo viejo, así una llave se puede rotar sin perder datos.
  */
-export type Keyring = { active: string; keys: Record<string, Buffer> };
+export type Keyring = { active: string; keys: ReadonlyMap<string, Buffer> };
 
 const ALGORITHM = "aes-256-gcm";
 const IV_BYTES = 12;
@@ -30,7 +30,7 @@ export function parseKey(base64: string): Buffer {
  * Formato: versión.iv.etiqueta.cifrado, todo en base64url.
  */
 export function encrypt(plain: string, aad: string, keyring: Keyring): string {
-  const key = keyring.keys[keyring.active];
+  const key = keyring.keys.get(keyring.active);
   if (!key) throw new Error(`No existe la llave activa ${keyring.active}`);
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, key, iv);
@@ -49,7 +49,8 @@ export function decrypt(token: string, aad: string, keyring: Keyring): string {
   const parts = token.split(".");
   if (parts.length !== 4) throw new Error("Formato de dato cifrado inválido");
   const [keyId, iv, tag, data] = parts;
-  const key = keyring.keys[keyId];
+  // Map y no objeto: un id como "__proto__" o "constructor" no encuentra nada.
+  const key = keyring.keys.get(keyId);
   if (!key) throw new Error(`No existe la llave ${keyId} para descifrar`);
   const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(iv, "base64url"));
   decipher.setAAD(Buffer.from(aad, "utf8"));

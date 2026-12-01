@@ -1,0 +1,53 @@
+# Pipeline de LaCASA en GitLab CI. Mismas etapas que .github/workflows/ci.yml.
+# build → test → sast → report. Si una etapa falla, las siguientes no corren.
+
+default:
+  image: node:22.20.0
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@12.4.1 --activate
+    - pnpm install --frozen-lockfile
+  cache:
+    key:
+      files: [pnpm-lock.yaml]
+    paths: [.pnpm-store]
+
+variables:
+  npm_config_store_dir: .pnpm-store
+  # Llaves de prueba solo para que el build arranque; no cifran datos reales.
+  LACASA_DATA_KEYS: "v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  LACASA_DATA_KEY_ACTIVE: "v1"
+
+stages: [build, test, sast, report]
+
+build:
+  stage: build
+  script:
+    - pnpm exec tsc --noEmit
+    - pnpm build
+
+test:
+  stage: test
+  script:
+    - pnpm test:cobertura
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    paths: [coverage/]
+
+sast:
+  stage: sast
+  script:
+    - node scripts/sast.mjs --reporte ci
+    - pnpm audit --audit-level low
+  artifacts:
+    when: always
+    paths: [docs/evidencias/A4-sast/reporte-ci.md]
+
+report:
+  stage: report
+  script:
+    - pnpm metricas
+  artifacts:
+    when: always
+    paths: [docs/evidencias/A5-metricas/]
