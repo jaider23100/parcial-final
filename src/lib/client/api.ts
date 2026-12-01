@@ -3,7 +3,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; 
 
 export async function api<T = unknown>(
   path: string,
-  method: "GET" | "POST" | "PUT" | "DELETE" = "GET",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = "GET",
   body?: unknown
 ): Promise<ApiResult<T>> {
   try {

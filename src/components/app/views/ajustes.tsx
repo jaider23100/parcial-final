@@ -5,6 +5,7 @@ import { Block, InputRow, PageHead, Switch, Warn } from "../ui";
 import { DeleteAccount } from "../account/delete-account";
 import { LimitsForm } from "../account/limits-form";
 import { MfaSetup } from "../account/mfa-setup";
+import { MyData } from "../account/my-data";
 import type { AppUser } from "../user";
 
 const KELLY_LABELS = [
@@ -65,6 +66,7 @@ export function AjustesView({ user }: { user: AppUser }) {
           <Block title="Tu cuenta y seguridad" aside={user.email}>
             <div className="list">
               <MfaSetup user={user} />
+              <MyData user={user} />
               <DeleteAccount />
             </div>
           </Block>

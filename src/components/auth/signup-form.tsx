@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { api } from "@/lib/client/api";
-import { APP_URL, LOGIN_URL } from "@/lib/paths";
+import { APP_URL, LOGIN_URL, PRIVACY_URL } from "@/lib/paths";
 
 export function SignupForm() {
   const [name, setName] = useState("");
@@ -77,9 +77,10 @@ export function SignupForm() {
       <label className="check">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
         <span>
-          Autorizo a LaCASA a tratar mis datos (correo, límites y casas conectadas) solo para prestar el
-          servicio, según la Ley 1581 de 2012. Puedo eliminar mi cuenta y mis datos cuando quiera desde
-          Ajustes.
+          Autorizo a LaCASA a tratar mis datos (nombre, correo, límites y casas conectadas) solo para
+          prestar el servicio, según la Ley 1581 de 2012 y la{" "}
+          <a href={PRIVACY_URL} target="_blank" rel="noopener">política de tratamiento de datos</a>. Puedo
+          consultar, corregir y eliminar mis datos cuando quiera desde Ajustes.
         </span>
       </label>
       <button className="btn" type="submit" disabled={busy}>

@@ -1,5 +1,5 @@
 import { BrandMark } from "@/components/brand-mark";
-import { HOME_URL } from "@/lib/paths";
+import { HOME_URL, PRIVACY_URL } from "@/lib/paths";
 
 /** Marco común de entrar y crear cuenta: la marca arriba y la tarjeta centrada. */
 export function AuthShell({ children }: { children: React.ReactNode }) {
@@ -14,7 +14,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <div className="pad">{children}</div>
         </div>
         <p className="authalt">
-          LaCASA no promete ganar: enseña a leer las probabilidades. Solo para mayores de 18 años.
+          LaCASA no promete ganar: enseña a leer las probabilidades. Solo para mayores de 18 años.{" "}
+          <a href={PRIVACY_URL}>Política de datos</a>
         </p>
       </main>
     </div>

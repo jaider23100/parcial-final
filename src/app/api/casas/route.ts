@@ -6,10 +6,19 @@ import { addHouse, listHouses } from "@/lib/server/houses";
 const KNOWN_HOUSES = ["Betplay", "Wplay", "Rushbet", "Codere", "Betano", "Yajuego", "Otra"];
 
 /** Las cuentas de casas del usuario. Exigen sesión con segundo factor verificado. */
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await requireApiSession({ mfa: true });
   if (!auth.ok) return auth.response;
-  return NextResponse.json({ casas: listHouses(auth.actor.id) });
+  const casas = listHouses(auth.actor.id);
+  // Acceso a datos personales cifrados: queda en el registro de seguridad.
+  audit({
+    type: "datos_consultados",
+    level: "info",
+    userId: auth.actor.id,
+    ip: clientIp(request),
+    detail: { recurso: "casas", cantidad: casas.length },
+  });
+  return NextResponse.json({ casas });
 }
 
 type Body = { casa: string; usuario: string; clave: string };
