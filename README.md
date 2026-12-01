@@ -26,9 +26,13 @@ Abre http://localhost:3000, crea una cuenta y entra.
 | Comando | Qué hace |
 | --- | --- |
 | `pnpm dev` | Servidor de desarrollo en el puerto 3000 |
-| `pnpm dev:https` | Lo mismo con HTTPS (la primera vez instala un certificado local) |
-| `pnpm check` | Tipos, lint, pruebas y auditoría de dependencias |
+| `pnpm certificado` | Crea un certificado TLS propio en `certificates/` (no toca el sistema) |
+| `pnpm dev:https` | Servidor con HTTPS en https://localhost:3443 (primero `pnpm certificado` y cerrar `pnpm dev`) |
+| `pnpm check` | Tipos, SAST con quality gate, pruebas con cobertura y auditoría de dependencias |
 | `pnpm test` | Solo las pruebas automáticas |
+| `pnpm test:cobertura` | Pruebas con cobertura (`coverage/`) |
+| `pnpm sast [--reporte nombre]` | Análisis estático con SonarJS y eslint-plugin-security |
+| `pnpm metricas` | Complejidad, KLOC, cobertura, densidad de defectos y deuda técnica |
 | `pnpm admin <correo> [--quitar]` | Da o quita el rol de administrador |
 | `pnpm respaldo` | Copia la base a `data/respaldos/` y verifica que se pueda restaurar |
 | `pnpm claves --rotar` | Crea una llave de cifrado nueva y vuelve a cifrar los datos |
@@ -44,4 +48,8 @@ Abre http://localhost:3000, crea una cuenta y entra.
 - Registro de seguridad en `data/logs/seguridad.jsonl`, listo para Wazuh, y
   `/api/salud` para Nagios.
 - Rutas y credencial trampa (honeypots) que alertan a quien escanea el sitio.
-- Eliminación de cuenta y consentimiento según la Ley 1581 de 2012.
+- Política de datos en `/privacidad`, autorización al registrarse, y consulta, corrección y eliminación de
+  los datos desde Ajustes (Ley 1581 de 2012).
+
+La documentación de calidad y seguridad, con un mapa de la lista de chequeo, está en
+[docs/README.md](docs/README.md). Licencia: MIT (`LICENSE`).

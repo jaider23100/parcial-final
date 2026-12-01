@@ -1,6 +1,6 @@
 # Métricas de calidad
 
-- Fecha: 2026-12-01T01:32:57.859Z
+- Fecha: 2026-12-01T01:46:01.898Z
 - Herramientas: ESLint 9.39.5 (regla complexity), Vitest con @vitest/coverage-v8, script scripts/metricas.mjs
 - Alcance: src/ (64 archivos)
 
@@ -13,8 +13,8 @@
 | Complejidad ciclomática máxima | 19 | ≤ 15 |
 | Cobertura de líneas (lógica de seguridad) | 100.00 % (154/154) | ≥ 90 % |
 | Cobertura de ramas | 97.11 % (101/104) | ≥ 80 % |
-| Defectos registrados | 9 | — |
-| Densidad de defectos | 1,82 defectos/KLOC | ≤ 5 defectos/KLOC |
+| Defectos registrados | 10 | — |
+| Densidad de defectos | 2,03 defectos/KLOC | ≤ 5 defectos/KLOC |
 | Deuda técnica (SAST pendiente) | 0 hallazgos, 0 min | 0 |
 | Deuda técnica registrada | 6 ítems, 73 h | — |
 
