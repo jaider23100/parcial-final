@@ -1,7 +1,7 @@
 // Da o quita el rol de administrador. Se corre en el servidor, nunca desde la web:
 //   pnpm admin ana@correo.co           la vuelve administradora
 //   pnpm admin ana@correo.co --quitar  la deja como usuaria normal
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -25,7 +25,24 @@ if (!user) {
   process.exit(1);
 }
 db.prepare("UPDATE usuarios SET rol = ? WHERE id = ?").run(role, user.id);
+const at = new Date().toISOString();
 db.prepare(
   "INSERT INTO eventos (at, tipo, nivel, usuario_id, email, ip, detalle) VALUES (?, 'cambio_de_rol', 'aviso', ?, ?, 'consola', ?)"
-).run(new Date().toISOString(), user.id, email, JSON.stringify({ rol: role }));
+).run(at, user.id, email, JSON.stringify({ rol: role }));
+// Mismo formato que src/lib/server/audit.ts, para que Wazuh (regla 100120) lo vea.
+const logDir = path.join(process.cwd(), "data", "logs");
+mkdirSync(logDir, { recursive: true });
+appendFileSync(
+  path.join(logDir, "seguridad.jsonl"),
+  JSON.stringify({
+    timestamp: at,
+    app: "lacasa",
+    event: "cambio_de_rol",
+    level: "aviso",
+    user_id: user.id,
+    email,
+    srcip: "consola",
+    detail: { rol: role },
+  }) + "\n"
+);
 console.log(`${email} ahora tiene el rol: ${role}. Basta con recargar la página.`);
