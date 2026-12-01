@@ -4,7 +4,7 @@
 
 ## Titularidad
 
-El código de LaCASA es obra del equipo: [nombres de los integrantes]. Se publica bajo la licencia MIT
+El código de LaCASA es obra del equipo: Jaider Villamizar, Kevin Yaruro y Ober Vargas. Se publica bajo la licencia MIT
 (`LICENSE`): el equipo conserva la autoría y permite que otros usen, modifiquen y distribuyan el código
 siempre que conserven el aviso. Según la Ley 23 de 1982 y la Decisión Andina 351 de 1993, el software
 está protegido como obra literaria. Los derechos morales (paternidad e integridad) son de los autores y
