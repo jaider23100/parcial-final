@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { audit } from "@/lib/server/audit";
 import { clientIp, fail, readJson, rejectForeignOrigin, requireApiSession } from "@/lib/server/http";
 import { addHouse, listHouses } from "@/lib/server/houses";
-
-const KNOWN_HOUSES = ["Betplay", "Wplay", "Rushbet", "Codere", "Betano", "Yajuego", "Otra"];
+import { houseProblem } from "@/lib/security/validation";
 
 /** Las cuentas de casas del usuario. Exigen sesión con segundo factor verificado. */
 export async function GET(request: Request) {
@@ -33,9 +32,8 @@ export async function POST(request: Request) {
   const house = typeof body?.casa === "string" ? body.casa : "";
   const username = typeof body?.usuario === "string" ? body.usuario.trim() : "";
   const password = typeof body?.clave === "string" ? body.clave : "";
-  if (!KNOWN_HOUSES.includes(house)) return fail(400, "Elige una casa de la lista.");
-  if (username.length < 3 || username.length > 120) return fail(400, "Escribe el usuario de esa casa.");
-  if (password.length < 4 || password.length > 200) return fail(400, "Escribe la contraseña de esa casa.");
+  const problem = houseProblem(house, username, password);
+  if (problem) return fail(400, problem);
 
   const id = addHouse(auth.actor.id, house, username, password);
   audit({ type: "casa_conectada", level: "info", userId: auth.actor.id, ip: clientIp(request), detail: { casa: house, id } });

@@ -98,5 +98,3 @@ export function passwordProblem(password: string, email: string): string | null 
   }
   return null;
 }
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

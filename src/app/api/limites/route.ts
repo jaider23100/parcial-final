@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { decideLimitChange } from "@/lib/security/policy";
+import { limitsProblem } from "@/lib/security/validation";
 import { audit } from "@/lib/server/audit";
 import { db, nowIso } from "@/lib/server/db";
 import { clientIp, fail, readJson, rejectForeignOrigin, requireApiSession } from "@/lib/server/http";
@@ -32,12 +33,8 @@ export async function PUT(request: Request) {
   const body = await readJson<{ perdida: number; apuestas: number }>(request);
   const loss = Number(body?.perdida);
   const bets = Number(body?.apuestas);
-  if (!Number.isInteger(loss) || loss < 10000 || loss > 50_000_000) {
-    return fail(400, "La pérdida máxima debe estar entre $10.000 y $50.000.000.");
-  }
-  if (!Number.isInteger(bets) || bets < 1 || bets > 50) {
-    return fail(400, "Las apuestas por día deben estar entre 1 y 50.");
-  }
+  const problem = limitsProblem(loss, bets);
+  if (problem) return fail(400, problem);
 
   const current = read(auth.actor.id);
   const decision = decideLimitChange(
